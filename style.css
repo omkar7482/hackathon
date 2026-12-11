@@ -43,3 +43,30 @@ button:disabled{background:#b9c4bc;cursor:not-allowed}
 #history table{white-space:normal}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
 .product img{width:100%;height:150px;object-fit:cover;border-radius:10px} .credit{color:#7a877e}
+.product img.food{height:100px;object-fit:contain}
+.noimg{height:100px;display:grid;place-items:center;font-size:2.5rem;font-weight:700;color:#198754;background:#eef6f0;border-radius:10px}
+.clickable{cursor:pointer}
+dialog{border:0;border-radius:16px;padding:22px;width:min(560px,92vw);box-shadow:0 20px 60px #0006}
+dialog::backdrop{background:#0008}
+dialog .hero{width:100%;max-height:260px;object-fit:cover;border-radius:12px}
+dialog li{margin-bottom:12px}
+.pics{display:flex;gap:8px;flex-wrap:wrap}
+.pics img.food{width:60px;height:60px;object-fit:contain}
+.pics .noimg{display:none}
+.hints{display:flex;gap:6px;flex-wrap:wrap}
+.hints button{margin-top:8px;padding:6px 12px;background:#e8eeea;color:#17261c;border-radius:99px}
+/* popup scrolls on its own; the page behind stays still */
+body:has(dialog[open]){overflow:hidden}
+dialog{max-height:92vh;overflow-y:auto;overscroll-behavior:contain}
+dialog .hero{height:180px}
+.pics{min-height:60px}
+.pics:empty{min-height:0}
+button.tile{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;color:#17261c;border:1px solid #e3ebe5}
+.tile img.food,.tile .noimg{width:100%;height:80px;object-fit:contain}
+.collage{width:100%;min-height:150px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:8px;text-align:center;color:#17261c}
+.collage div{display:flex;justify-content:center;gap:4px}
+.collage img.food,.collage .noimg{width:56px!important;height:56px!important;object-fit:contain;font-size:1.4rem}
+.tile .collage{min-height:110px}
+.tile .collage b{display:none}
+dialog .collage{min-height:180px}
+button.bin{margin:0 0 0 8px;padding:4px 12px;background:#a52a20;font-size:.8rem}

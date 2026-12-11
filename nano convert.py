@@ -10,8 +10,11 @@ price = df["Unit_Price"].astype(str).str.replace(r"[$,]", "", regex=True).astype
 out = pd.DataFrame()
 out["item"] = df["Product_Name"]
 out["stock"] = df["Stock_Quantity"]
-# assumption: Sales_Volume is for one month
-out["daily_sales"] = (df["Sales_Volume"] / 30).round().clip(lower=1).astype(int)
+# Use Daily_Sales from dataset if present, otherwise derive from monthly Sales_Volume
+if "Daily_Sales" in df.columns:
+    out["daily_sales"] = pd.to_numeric(df["Daily_Sales"], errors="coerce").fillna((df["Sales_Volume"] / 30).round()).clip(lower=1).astype(int)
+else:
+    out["daily_sales"] = (df["Sales_Volume"] / 30).round().clip(lower=1).astype(int)
 # rough dollar to rupee conversion
 out["cost"] = (price * 90).round().astype(int)
 # dataset dates are old, so make demo dates 1 to 10 days from today

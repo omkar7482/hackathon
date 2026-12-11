@@ -41,6 +41,7 @@ function showShop() {
       card.append(make("span", `${OFFER}% OFF`, "badge discount"), make("s", `Rs ${x.cost}`));
     }
     card.append(make("span", `Rs ${price} | ${x.stock} in stock`), qty, button);
+    card.prepend(foodImage(x.item));
     return card;
   }));
   if (!found.length) $("products").textContent = "No product found.";
@@ -179,6 +180,12 @@ function show() {
     tag.className = "badge " + x.action.split(" ")[0].toLowerCase();
     tag.textContent = x.action;
     td.appendChild(tag);
+    if (x.days < 0) { // expired: let the owner discard it
+      const bin = make("button", "Discard", "bin");
+      bin.type = "button";
+      bin.onclick = () => discard(x);
+      td.appendChild(bin);
+    }
     tr.appendChild(td);
     return tr;
   }));
@@ -210,7 +217,7 @@ $("form").onsubmit = e => {
 };
 
 $("clear").onclick = () => {
-  try { localStorage.removeItem(KEY); localStorage.removeItem(HKEY); } catch {}
+  try { localStorage.removeItem(KEY); localStorage.removeItem(HKEY); localStorage.removeItem("freshsave-wasted"); } catch {}
   location.reload();
 };
 
@@ -233,3 +240,40 @@ $("ngo").onclick = () => {
     $("total").textContent = "Could not load stock.csv";
   }
 })();
+
+// ---------- Discard expired food and keep a record ----------
+const WKEY = "freshsave-wasted";
+let wasted = [];
+try { wasted = JSON.parse(localStorage.getItem(WKEY)) || []; } catch {}
+
+function discard(x) {
+  if (!confirm(`Discard ${x.stock} units of expired ${x.item}?`)) return;
+  wasted.push({item: x.item, qty: x.stock, loss: x.stock * x.cost});
+  try { localStorage.setItem(WKEY, JSON.stringify(wasted)); } catch {}
+  items = items.filter(i => i.item !== x.item);
+  store();
+  show();
+  showWasted();
+}
+
+const wastedNote = document.createElement("p");
+$("rows").closest(".card").append(wastedNote);
+
+function showWasted() {
+  const total = wasted.reduce((s, w) => s + w.loss, 0);
+  wastedNote.textContent = wasted.length
+    ? `Discarded: ${wasted.map(w => `${w.item} x ${w.qty}`).join(", ")} | Total loss Rs ${total.toLocaleString("en-IN")}`
+    : "";
+}
+showWasted();
+
+// ---------- Confirm after saving, and allow decimals ----------
+$("daily_sales").step = $("cost").step = "any";
+const savedNote = document.createElement("p");
+savedNote.style.cssText = "color:#14693a;font-weight:600";
+$("form").append(savedNote);
+
+$("form").addEventListener("submit", () => {
+  const x = result.find(r => r.item === items[items.length - 1].item);
+  savedNote.textContent = `Saved ${x.item}: ${x.stock} in stock, action "${x.action}". See it in the Shop tab or the table below.`;
+});

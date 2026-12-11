@@ -1,77 +1,120 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>FreshSave</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FreshSave</title>
+  <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-<header><h1>&#127807; FreshSave</h1><p>Sell it before it spoils</p>
-<nav>
-  <button type="button" data-tab="dash" class="active">Dashboard</button>
-  <button type="button" data-tab="shop">Shop</button>
-  <button type="button" data-tab="kitchen">Kitchen</button>
-  <button type="button" data-tab="history">Purchase history</button>
-</nav></header>
-<main>
-<section id="dash">
-<div class="stats">
-  <div class="stat">Money at risk<div id="total">...</div></div>
-  <div class="stat">Items at risk<div id="count">...</div></div>
-  <div class="stat">Units that may be wasted<div id="units">...</div></div>
-</div>
-<div class="card"><h2>Top losses</h2><div id="chart"></div></div>
-<form class="card" id="form"><h2>Add or update item</h2>
-  <div class="fields"><label>Item name<input id="item"  required></label><label>Stock<input id="stock" type="number" min="0" required></label><label>Sold per day<input id="daily_sales" type="number" min="0" required></label><label>Cost per unit (Rs)<input id="cost" type="number" min="0" required></label><label>Expiry date<input id="expiry" type="date" required></label></div>
-  <button>Save item</button> <button type="button" id="clear">Reset data</button>
-</form>
-<div class="card"><h2>Donate extra food</h2><button id="ngo" style="margin-top:0">Write message to NGO</button><pre id="msg"></pre></div>
-<div class="card"><h2>Stock and actions</h2><table>
-  <thead><tr><th>Item</th><th>Stock</th><th>Days left</th><th>At risk</th><th>Loss (Rs)</th><th>Action</th></tr></thead>
-  <tbody id="rows"></tbody>
-</table></div>
-</section>
+  <header>
+    <h1>&#127807; FreshSave</h1>
+    <p>Sell it before it spoils</p>
+    <nav>
+      <button type="button" data-tab="dash" class="active">Dashboard</button>
+      <button type="button" data-tab="shop">Shop</button>
+      <button type="button" data-tab="kitchen">Kitchen</button>
+      <button type="button" data-tab="history">Purchase history</button>
+    </nav>
+  </header>
+  <main>
+    <section id="dash">
+      <div class="stats">
+        <div class="stat">Money at risk<div id="total">...</div>
+        </div>
+        <div class="stat">Items at risk<div id="count">...</div>
+        </div>
+        <div class="stat">Units that may be wasted<div id="units">...</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Top losses</h2>
+        <div id="chart"></div>
+      </div>
+      <form class="card" id="form">
+        <h2>Add or update item</h2>
+        <div class="fields"><label>Item name<input id="item" required></label><label>Stock<input id="stock"
+              type="number" min="0" required></label><label>Sold per day<input id="daily_sales" type="number" min="0"
+              required></label><label>Cost per unit (Rs)<input id="cost" type="number" min="0"
+              required></label><label>Expiry date<input id="expiry" type="date" required></label></div>
+        <button>Save item</button> <button type="button" id="clear">Reset data</button>
+      </form>
+      <div class="card">
+        <h2>Donate extra food</h2><button id="ngo" style="margin-top:0">Write message to NGO</button>
+        <pre id="msg"></pre>
+      </div>
+      <div class="card">
+        <h2>Stock and actions</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Stock</th>
+              <th>Days left</th>
+              <th>At risk</th>
+              <th>Loss (Rs)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
 
-<section id="shop" hidden>
-  <div class="card"><h2>Buy products</h2>
-    <input id="search" type="search" placeholder="Search a product...">
-    <p id="note"></p>
-    <div id="products"></div>
-  </div>
-  <div class="card"><h2>Your cart</h2>
-    <div id="cart"></div>
-    <p id="cartTotal"></p>
-    <button type="button" id="checkout">Checkout</button>
-  </div>
-</section>
+    <section id="shop" hidden>
+      <div class="card">
+        <h2>Buy products</h2>
+        <input id="search" type="search" placeholder="Search a product...">
+        <p id="note"></p>
+        <div id="products"></div>
+      </div>
+      <div class="card">
+        <h2>Your cart</h2>
+        <div id="cart"></div>
+        <p id="cartTotal"></p>
+        <button type="button" id="checkout">Checkout</button>
+      </div>
+    </section>
 
-<section id="kitchen" hidden>
-  <div class="card"><h2>Today's specials from extra stock</h2>
-    <div id="specials" class="grid"></div>
-  </div>
-  <div class="card"><h2>What can I make from leftovers?</h2>
-    <form id="leftForm">
-      <input id="left" placeholder="Type food, separated by commas: rice, tomato, bread" required>
-      <button>Suggest dishes</button>
-    </form>
-    <p><small>Use only food that has been stored properly and is still safe to eat.</small></p>
-    <div id="leftIdeas" class="grid"></div>
-  </div>
-</section>
+    <section id="kitchen" hidden>
+      <div class="card">
+        <h2>Today's specials from extra stock</h2>
+        <div id="specials" class="grid"></div>
+      </div>
+      <div class="card">
+        <h2>What can I make from leftovers?</h2>
+        <form id="leftForm">
+          <input id="left" placeholder="Type food, separated by commas: rice, tomato, bread" required>
+          <button>Suggest dishes</button>
+        </form>
+        <p><small>Use only food that has been stored properly and is still safe to eat.</small></p>
+        <div id="leftIdeas" class="grid"></div>
+      </div>
+    </section>
 
-<section id="history" hidden>
-  <div class="card"><h2>Purchase history</h2>
-    <p id="sales"></p>
-    <table>
-      <thead><tr><th>Date and time</th><th>Item</th><th>Quantity</th><th>Total (Rs)</th></tr></thead>
-      <tbody id="orders"></tbody>
-    </table>
-  </div>
-</section>
-</main>
+    <section id="history" hidden>
+      <div class="card">
+        <h2>Purchase history</h2>
+        <p id="sales"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Date and time</th>
+              <th>Item</th>
+              <th>Quantity</th>
+              <th>Total (Rs)</th>
+            </tr>
+          </thead>
+          <tbody id="orders"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
 
-<script src="kitchen.js"></script>
-<script src="script.js"></script>
+  <script src="kitchen.js"></script>
+  <script src="script.js"></script>
 </body>
+
 </html>
