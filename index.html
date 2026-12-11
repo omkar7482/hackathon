@@ -12,48 +12,82 @@
   <header>
     <h1>&#127807; FreshSave</h1>
     <p>Sell it before it spoils</p>
+    <nav>
+      <button type="button" data-tab="dash" class="active">Dashboard</button>
+      <button type="button" data-tab="shop">Shop</button>
+      <button type="button" data-tab="history">Purchase history</button>
+    </nav>
   </header>
   <main>
-    <div class="stats">
-      <div class="stat">Money at risk<div id="total">...</div>
+    <section id="dash">
+      <div class="stats">
+        <div class="stat">Money at risk<div id="total">...</div>
+        </div>
+        <div class="stat">Items at risk<div id="count">...</div>
+        </div>
+        <div class="stat">Units that may be wasted<div id="units">...</div>
+        </div>
       </div>
-      <div class="stat">Items at risk<div id="count">...</div>
+      <div class="card">
+        <h2>Stock and actions</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Item</th>
+              <th>Stock</th>
+              <th>Days left</th>
+              <th>At risk</th>
+              <th>Loss (Rs)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
       </div>
-      <div class="stat">Units that may be wasted<div id="units">...</div>
+      <div class="card">
+        <h2>Top losses</h2>
+        <div id="chart"></div>
       </div>
-    </div>
-    <div class="card">
-      <h2>Stock and actions</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Item</th>
-            <th>Stock</th>
-            <th>Days left</th>
-            <th>At risk</th>
-            <th>Loss (Rs)</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
-    </div>
-    <div class="card">
-      <h2>Top losses</h2>
-      <div id="chart"></div>
-    </div>
-    <form class="card" id="form">
-      <h2>Add or update item</h2>
-      <div class="fields"><label>Item name<input id="item" required></label><label>Stock<input id="stock" type="number"
-            min="0" required></label><label>Sold per day<input id="daily_sales" type="number" min="0"
-            required></label><label>Cost per unit (Rs)<input id="cost" type="number" min="0"
-            required></label><label>Expiry date<input id="expiry" type="date" required></label></div>
-      <button>Save item</button> <button type="button" id="clear">Reset data</button>
-    </form>
-    <div class="card">
-      <h2>Donate extra food</h2><button id="ngo" style="margin-top:0">Write message to NGO</button>
-      <pre id="msg"></pre>
-    </div>
+      <form class="card" id="form">
+        <h2>Add or update item</h2>
+        <div class="fields"><label>Item name<input id="item" required></label><label>Stock<input id="stock"
+              type="number" min="0" required></label><label>Sold per day<input id="daily_sales" type="number" min="0"
+              required></label><label>Cost per unit (Rs)<input id="cost" type="number" min="0"
+              required></label><label>Expiry date<input id="expiry" type="date" required></label></div>
+        <button>Save item</button> <button type="button" id="clear">Reset data</button>
+      </form>
+      <div class="card">
+        <h2>Donate extra food</h2><button id="ngo" style="margin-top:0">Write message to NGO</button>
+        <pre id="msg"></pre>
+      </div>
+    </section>
+
+    <section id="shop" hidden>
+      <div class="card">
+        <h2>Buy products</h2>
+        <input id="search" type="search" placeholder="Search a product...">
+        <p id="note"></p>
+        <div id="products"></div>
+      </div>
+    </section>
+
+    <section id="history" hidden>
+      <div class="card">
+        <h2>Purchase history</h2>
+        <p id="sales"></p>
+        <table>
+          <thead>
+            <tr>
+              <th>Date and time</th>
+              <th>Item</th>
+              <th>Quantity</th>
+              <th>Total (Rs)</th>
+            </tr>
+          </thead>
+          <tbody id="orders"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script src="script.js"></script>

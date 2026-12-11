@@ -204,3 +204,57 @@
   pre:empty {
     display: none
   }
+
+  nav {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap
+  }
+
+  nav button {
+    background: #ffffff26
+  }
+
+  nav button.active {
+    background: #fff;
+    color: #0f5132
+  }
+
+  #products {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px
+  }
+
+  .product {
+    border: 1px solid #e3ebe5;
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px
+  }
+
+  .product button {
+    margin-top: 0
+  }
+
+  button:disabled {
+    background: #b9c4bc;
+    cursor: not-allowed
+  }
+
+  #note {
+    color: #14693a;
+    font-weight: 600
+  }
+
+  .product.deal {
+    border: 2px solid #f5a623;
+    background: #fffaf0
+  }
+
+  .product .badge {
+    align-self: flex-start
+  }
