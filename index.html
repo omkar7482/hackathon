@@ -34,24 +34,53 @@
         <div id="chart"></div>
       </div>
       <form class="card" id="form">
-        <h2>Add or update item</h2>
-        <div class="fields"><label>Item name<input id="item" required></label><label>Stock<input id="stock"
-              type="number" min="0" required></label><label>Sold per day<input id="daily_sales" type="number" min="0"
-              required></label><label>Cost per unit (Rs)<input id="cost" type="number" min="0"
-              required></label><label>Expiry date<input id="expiry" type="date" required></label></div>
-        <button>Save item</button> <button type="button" id="clear">Reset data</button>
+        <div class="card-head">
+          <h2>Add or update item</h2>
+          <span id="persistStatus" class="persist-badge">Loading...</span>
+        </div>
+        <div class="fields">
+          <label>Item name<input id="item" list="catalogList" autocomplete="off" required></label>
+          <label>Stock<input id="stock" type="number" min="0" step="any" required></label>
+          <label>Sold per day<input id="daily_sales" type="number" min="0" step="any" placeholder="Auto from dataset"></label>
+          <label>Cost per unit (Rs)<input id="cost" type="number" min="0" step="any" required></label>
+          <label>Expiry date<input id="expiry" type="date" required></label>
+        </div>
+        <datalist id="catalogList"></datalist>
+        <div class="form-actions">
+          <button type="submit">Save item</button>
+          <button type="button" id="clear">Reset data</button>
+        </div>
       </form>
       <div class="card">
-        <h2>Donate extra food</h2><button id="ngo" style="margin-top:0">Write message to NGO</button>
+        <h2>Purchase &amp; restock advisor</h2>
+        <p class="muted">Based on daily sales from your inventory and the grocery dataset so you only buy items that sell in time.</p>
+        <div class="advisor">
+          <div class="advisor-col buy-col">
+            <h3>&#9989; What to purchase</h3>
+            <div id="buyList" class="advisor-list"></div>
+          </div>
+          <div class="advisor-col avoid-col">
+            <h3>&#128683; Do not purchase (won't sell in time)</h3>
+            <div id="avoidList" class="advisor-list"></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Donate extra food</h2>
+        <button type="button" id="ngo" style="margin-top:0">Write message to NGO</button>
         <pre id="msg"></pre>
       </div>
       <div class="card">
-        <h2>Stock and actions</h2>
+        <div class="card-head">
+          <h2>Stock and actions</h2>
+          <button type="button" id="discardExpired" class="bin" hidden>Discard all expired</button>
+        </div>
         <table>
           <thead>
             <tr>
               <th>Item</th>
               <th>Stock</th>
+              <th>Sold/day</th>
               <th>Days left</th>
               <th>At risk</th>
               <th>Loss (Rs)</th>

@@ -23,6 +23,13 @@ const RECIPES = [
   ["Pancakes", ["flour", "milk|egg|banana"], "Whisk into a batter and cook on a pan."]
 ];
 
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined && text !== null) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
 // Does the food name match this ingredient (like "tuna|salmon")?
 const matches = (food, ingredient) => new RegExp(`\\b(${ingredient})(s|es)?\\b`, "i").test(food);
 
@@ -39,12 +46,12 @@ function recipeCards(foods) {
     .sort((a, b) => b.have.length - a.have.length || a.missing.length - b.missing.length)
     .slice(0, 9)
     .map(r => {
-      const card = make("div", "", "product");
-      card.append(make("b", r.name), make("span", "Uses: " + r.have.join(", ")));
-      if (r.missing.length) card.append(make("small", "Also need: " + r.missing.join(", ")));
-      card.append(make("small", r.how));
+      const card = el("div", "", "product");
+      card.append(el("b", r.name), el("span", "Uses: " + r.have.join(", ")));
+      if (r.missing.length) card.append(el("small", "Also need: " + r.missing.join(", ")));
+      card.append(el("small", r.how));
       addPhoto(card, r.name);
-      const view = make("button", "View recipe");
+      const view = el("button", "View recipe");
       view.type = "button";
       card.append(view);
       card.classList.add("clickable");
@@ -71,21 +78,99 @@ document.getElementById("leftForm").onsubmit = e => {
   if (!cards.length) document.getElementById("leftIdeas").textContent = "No recipe found. Try names like rice, tomato, bread or milk.";
 };
 
-// ---------- Dish photos from TheMealDB (themealdb.com) ----------
+// ---------- Dish photos from TheMealDB + Wikipedia + SVG fallback ----------
 const PHOTO_SEARCH = {
   "Grilled fish with lemon": "fish", "Fish curry": "fish curry", "Tuna sandwich": "tuna",
-  "Cheesy pasta": "pasta", "Garlic bread": "bread", "Fruit salad": "fruit", "Smoothie": "smoothie",
-  "Cold coffee": "coffee", "Vegetable fried rice": "fried rice", "Mixed vegetable soup": "soup",
+  "Cheesy pasta": "pasta", "Garlic bread": "bread", "Fruit salad": "fruit salad", "Smoothie": "smoothie",
+  "Cold coffee": "iced coffee", "Vegetable fried rice": "fried rice", "Mixed vegetable soup": "soup",
   "Stir-fried vegetables": "stir fry", "Tomato soup": "tomato soup", "Paneer or cheese wrap": "wrap",
-  "Omelette": "omelette", "French toast": "french toast", "Curd rice": "rice",
-  "Chicken curry": "chicken curry", "Mashed potato cutlets": "potato", "Kheer": "rice pudding",
+  "Omelette": "omelette", "French toast": "french toast", "Curd rice": "curd rice",
+  "Chicken curry": "chicken curry", "Mashed potato cutlets": "potato", "Kheer": "kheer",
   "Pancakes": "pancakes"
 };
+
+const WIKI_TITLES = {
+  "Cold coffee": "Iced_coffee",
+  "Iced black coffee": "Iced_coffee",
+  "Lemon coffee": "Mazagran_(drink)",
+  "Mocha": "Caffè_mocha",
+  "Coffee banana smoothie": "Smoothie",
+  "Coffee jelly": "Coffee_jelly",
+  "Coffee popsicles": "Ice_pop",
+  "Fruit salad": "Fruit_salad",
+  "Smoothie": "Smoothie",
+  "Papaya smoothie": "Smoothie",
+  "Papaya lassi": "Lassi",
+  "Papaya chaat": "Chaat",
+  "Papaya halwa": "Halva",
+  "Papaya jam": "Fruit_preserves",
+  "Papaya popsicles": "Ice_pop",
+  "Papaya salsa": "Salsa_(sauce)",
+  "Strawberry milkshake": "Milkshake",
+  "Strawberry jam": "Fruit_preserves",
+  "Strawberry lassi": "Lassi",
+  "Strawberry French toast": "French_toast",
+  "Strawberry compote": "Compote",
+  "Strawberry sandwich": "Fruit_sandwich",
+  "Strawberry popsicles": "Ice_pop",
+  "Curd rice": "Curd_rice",
+  "Kheer": "Kheer",
+  "Matar paneer": "Matar_paneer",
+  "Peas pulao": "Pilaf",
+  "Aloo matar": "Aloo_matar",
+  "Aloo paratha": "Aloo_paratha",
+  "Peas paratha": "Paratha",
+  "Cabbage paratha": "Paratha",
+  "Onion paratha": "Paratha",
+  "Peas upma": "Upma",
+  "Bread upma": "Upma",
+  "Bread pakora": "Bread_pakora",
+  "Cabbage pakora": "Pakora",
+  "Onion pakora": "Pakora",
+  "Masala chai": "Masala_chai",
+  "Homemade paneer": "Paneer",
+  "Masala chaas": "Chaas",
+  "Kadhi": "Kadhi",
+  "Onion uttapam": "Uttapam",
+  "Buttermilk idli": "Idli",
+  "Lemon rice": "Chitranna",
+  "Tomato rice": "Tomato_rice",
+  "Cabbage poriyal": "Poriyal",
+  "Grape juice": "Grape_juice",
+  "Grape raita": "Raita",
+  "Pineapple raita": "Raita",
+  "Pineapple juice": "Pineapple_juice",
+  "Pineapple sheera": "Suji_ka_halwa",
+  "Peach iced tea": "Iced_tea",
+  "Tomato bruschetta": "Bruschetta",
+  "Caprese salad": "Caprese_salad",
+  "Mozzarella sticks": "Mozzarella_sticks",
+  "Grilled cheese sandwich": "Grilled_cheese",
+  "Bread pudding": "Bread_pudding",
+  "Croutons": "Crouton",
+  "Coleslaw": "Coleslaw",
+  "Jeera aloo": "Jeera_aloo",
+  "Potato wedges": "Potato_wedges",
+  "Tomato chutney": "Tomato_chutney",
+  "Garlic bread": "Garlic_bread",
+  "Tomato soup": "Tomato_soup",
+  "Mixed vegetable soup": "Vegetable_soup",
+  "Onion soup": "French_onion_soup",
+  "Potato soup": "Potato_soup",
+  "Green peas soup": "Pea_soup",
+  "Cabbage soup": "Cabbage_soup",
+  "Paneer or cheese wrap": "Wrap_(food)",
+  "Tuna melt": "Tuna_melt",
+  "Tuna salad": "Tuna_salad"
+};
+
 const photoCache = {};
 
 // Ingredient names as TheMealDB knows them
-const API_NAMES = {pea: "Peas", curd: "Yogurt", buttermilk: "Milk", grape: "Grapes", fish: "Salmon",
-  halibut: "Salmon", "strawberr(y|ies)": "Strawberries", "eggs?": "Eggs"};
+const API_NAMES = {
+  pea: "Peas", curd: "Yogurt", buttermilk: "Milk", grape: "Grapes", fish: "Salmon",
+  halibut: "Salmon", "strawberr(y|ies)": "Strawberries", "eggs?": "Eggs"
+};
 const apiName = ingredient => {
   const first = ingredient.split("|")[0];
   return API_NAMES[first] || first[0].toUpperCase() + first.slice(1);
@@ -93,33 +178,97 @@ const apiName = ingredient => {
 const needsOf = dish => RECIPES.find(r => r[0] === dish)?.[1] || [];
 
 const apiCache = {};
-const usedPhotos = new Set(); // so two recipes never get the same photo
+const wikiCache = {};
+const usedPhotos = new Set();
 
 function getMeals(path) {
   apiCache[path] ||= fetch("https://www.themealdb.com/api/json/v1/1/" + path)
     .then(res => res.json())
     .then(data => data.meals || [])
-    .catch(err => { delete apiCache[path]; throw err; });
+    .catch(() => []);
   return apiCache[path];
 }
 
-// Dish name first, then the main ingredient. Takes the first unused photo.
+function getWikiSummary(title) {
+  wikiCache[title] ||= fetch("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title))
+    .then(res => (res.ok ? res.json() : null))
+    .then(data => data && data.thumbnail && data.thumbnail.source ? {
+      strMeal: data.title || title.replace(/_/g, " "),
+      strMealThumb: data.thumbnail.source,
+      source: "Wikipedia"
+    } : null)
+    .catch(() => null);
+  return wikiCache[title];
+}
+
+function dishSvgDataUrl(dish) {
+  const idx = Math.max(0, RECIPES.findIndex(r => r[0] === dish));
+  const hue = (idx * 137) % 360;
+  const icons = needsOf(dish).slice(0, 3).map(n => {
+    const key = apiName(n).toLowerCase();
+    return ICONS[key] || ICONS[n.split("|")[0].toLowerCase()] || "\u{1F37D}\uFE0F";
+  }).join(" ");
+  const safeDish = dish.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="hsl(${hue},65%,92%)"/>
+      <stop offset="100%" stop-color="hsl(${(hue + 40) % 360},60%,84%)"/>
+    </linearGradient></defs>
+    <rect width="400" height="240" rx="16" fill="url(#g)"/>
+    <text x="200" y="108" text-anchor="middle" font-size="52">${icons || "\u{1F372}"}</text>
+    <text x="200" y="168" text-anchor="middle" font-family="system-ui,sans-serif" font-size="20" font-weight="700" fill="#17261c">${safeDish.slice(0, 28)}</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+
+// Try TheMealDB dish search -> Wikipedia food photo -> TheMealDB ingredient meal -> reuse match
 async function searchPhoto(dish) {
+  const idx = Math.max(0, RECIPES.findIndex(r => r[0] === dish));
+  const query = PHOTO_SEARCH[dish] || dish;
+
+  // 1. Exact/mapped dish name in TheMealDB
+  const directMeals = await getMeals("search.php?s=" + encodeURIComponent(query));
+  const unusedDirect = directMeals.find(m => !usedPhotos.has(m.strMealThumb));
+  if (unusedDirect) {
+    usedPhotos.add(unusedDirect.strMealThumb);
+    return {...unusedDirect, source: "TheMealDB"};
+  }
+
+  // 2. Wikipedia dish photo (covers Indian, fruit, drink & snack dishes)
+  const wikiKey = WIKI_TITLES[dish] || dish.replace(/ /g, "_");
+  const wikiMeal = await getWikiSummary(wikiKey);
+  if (wikiMeal) return wikiMeal;
+
+  // 3. TheMealDB by main ingredient
   const main = apiName(needsOf(dish)[0] || dish);
-  const paths = ["search.php?s=" + encodeURIComponent(PHOTO_SEARCH[dish] || dish),
+  const ingPaths = [
     "search.php?s=" + encodeURIComponent(main),
-    "filter.php?i=" + encodeURIComponent(main.replace(/ /g, "_"))];
-  for (const path of paths) {
-    const meal = (await getMeals(path)).find(m => !usedPhotos.has(m.strMealThumb));
+    "filter.php?i=" + encodeURIComponent(main.replace(/ /g, "_"))
+  ];
+  let fallbackPool = directMeals;
+  for (const path of ingPaths) {
+    const meals = await getMeals(path);
+    if (!fallbackPool.length && meals.length) fallbackPool = meals;
+    const meal = meals.find(m => !usedPhotos.has(m.strMealThumb));
     if (meal) {
       usedPhotos.add(meal.strMealThumb);
-      return meal;
+      return {...meal, source: "TheMealDB"};
     }
   }
+
+  // 4. Reuse a matching meal photo rather than showing no image
+  if (fallbackPool.length) {
+    const picked = fallbackPool[idx % fallbackPool.length];
+    return {...picked, source: "TheMealDB"};
+  }
+  return null;
 }
 
 function findPhoto(dish) {
-  photoCache[dish] ||= searchPhoto(dish).catch(() => { delete photoCache[dish]; });
+  photoCache[dish] ||= searchPhoto(dish).catch(() => {
+    delete photoCache[dish];
+    return null;
+  });
   return photoCache[dish];
 }
 
@@ -136,27 +285,61 @@ function ingredientPicture(dish) {
 }
 
 async function addPhoto(card, dish) {
-  const meal = await findPhoto(dish);
-  if (!meal) return card.prepend(ingredientPicture(dish), make("small", "Made from ingredient pictures", "credit"));
   const img = document.createElement("img");
+  img.alt = dish;
+  img.src = dishSvgDataUrl(dish);
+  img.onerror = () => { img.src = dishSvgDataUrl(dish); };
+  const credit = el("small", "Recipe illustration", "credit");
+  card.prepend(img, credit);
+
+  const meal = await findPhoto(dish);
+  if (!meal || !card.isConnected) return;
   img.src = meal.strMealThumb;
   img.alt = meal.strMeal;
-  card.prepend(img, make("small", "Photo: " + meal.strMeal + " (TheMealDB)", "credit"));
+  credit.textContent = `Photo: ${meal.strMeal} (${meal.source || "TheMealDB"})`;
 }
 
 // ---------- Item pictures ----------
-// Shown if a picture does not load
-const ICONS = {"pasta": "\u{1F35D}", "bell pepper": "\u{1F336}\uFE0F"};
-const IMAGE_NAMES = {"Parmesan Cheese": "Parmesan", "Curd": "Yogurt"};
+const ICONS = {
+  "pasta": "\u{1F35D}", "bell pepper": "\u{1FAD1}", "grapes": "\u{1F347}", "grape": "\u{1F347}",
+  "peach": "\u{1F351}", "halibut": "\u{1F41F}", "mackerel": "\u{1F41F}", "tuna": "\u{1F41F}",
+  "fish": "\u{1F41F}", "salmon": "\u{1F41F}", "peas": "\u{1FAD1}", "pea": "\u{1FAD1}",
+  "rice": "\u{1F35A}", "wild rice": "\u{1F35A}", "bread": "\u{1F35E}", "multigrain bread": "\u{1F35E}",
+  "cheese": "\u{1F9C0}", "mozzarella": "\u{1F9C0}", "mozzarella cheese": "\u{1F9C0}", "parmesan": "\u{1F9C0}",
+  "parmesan cheese": "\u{1F9C0}", "paneer": "\u{1F9C0}", "milk": "\u{1F95B}", "buttermilk": "\u{1F95B}",
+  "yogurt": "\u{1F963}", "curd": "\u{1F963}", "coffee": "\u2615", "black coffee": "\u2615",
+  "tomato": "\u{1F345}", "onion": "\u{1F9C5}", "potato": "\u{1F954}", "papaya": "\u{1F96D}",
+  "pineapple": "\u{1F34D}", "cabbage": "\u{1F96C}", "strawberries": "\u{1F353}", "strawberry": "\u{1F353}",
+  "lemon": "\u{1F34B}", "garlic": "\u{1F9C4}", "egg": "\u{1F95A}", "eggs": "\u{1F95A}",
+  "butter": "\u{1F9C8}", "chicken": "\u{1F357}", "flour": "\u{1F33E}", "banana": "\u{1F34C}",
+  "sugar": "\u{1F36C}", "oil": "\u{1FAD2}", "salt": "\u{1F9C2}"
+};
+const IMAGE_NAMES = {
+  "Parmesan Cheese": "Parmesan",
+  "Curd": "Yogurt",
+  "Halibut": "Salmon",
+  "Wild Rice": "Rice",
+  "Multigrain Bread": "Bread",
+  "Mozzarella Cheese": "Mozzarella",
+  "Black Coffee": "Coffee",
+  "Pasta": "Spaghetti",
+  "Bell Pepper": "Red Pepper",
+  "Bell pepper": "Red Pepper"
+};
+const MISSING_REMOTE_INGREDIENTS = new Set(["grapes", "grape", "peach", "peaches"]);
 
 function foodImage(name) {
+  const mapped = IMAGE_NAMES[name] || name;
+  if (MISSING_REMOTE_INGREDIENTS.has(mapped.toLowerCase())) {
+    return el("div", ICONS[mapped.toLowerCase()] || name[0].toUpperCase(), "noimg");
+  }
   const img = document.createElement("img");
   img.className = "food";
   img.alt = name;
   img.loading = "lazy";
-  const file = (IMAGE_NAMES[name] || name).replace(/ /g, "_");
+  const file = mapped.replace(/ /g, "_");
   img.src = `https://www.themealdb.com/images/ingredients/${encodeURIComponent(file)}-small.png`;
-  img.onerror = () => img.replaceWith(make("div", ICONS[name.toLowerCase()] || name[0].toUpperCase(), "noimg")); // no picture found
+  img.onerror = () => img.replaceWith(el("div", ICONS[name.toLowerCase()] || ICONS[mapped.toLowerCase()] || name[0].toUpperCase(), "noimg"));
   return img;
 }
 
@@ -184,38 +367,44 @@ const STEPS = {
   "Pancakes": ["Whisk flour, milk and egg or banana.", "Pour onto a hot pan.", "Flip when bubbles appear."]
 };
 const PICTURED = ["Lemon", "Salt", "Pepper", "Oil", "Onion", "Garlic", "Tomato", "Tuna", "Cucumber", "Bread",
-  "Cheese", "Butter", "Milk", "Yogurt", "Coffee", "Sugar", "Rice", "Eggs", "Chicken", "Potato", "Flour", "Banana", "Paneer"];
+  "Cheese", "Butter", "Milk", "Yogurt", "Coffee", "Sugar", "Rice", "Eggs", "Chicken", "Potato", "Flour", "Banana", "Paneer",
+  "Halibut", "Mackerel", "Parmesan", "Mozzarella", "Papaya", "Strawberries", "Peas", "Grapes", "Peach", "Cabbage", "Pineapple"];
 
 const popup = document.createElement("dialog");
 document.body.append(popup);
 
 async function openRecipe(r) {
-  const close = make("button", "Close");
+  const close = el("button", "Close");
   close.type = "button";
   close.onclick = () => popup.close();
 
-  const ingredients = make("p", [r.have.length ? "Uses: " + r.have.join(", ") : "", r.missing.length ? "Also need: " + r.missing.join(", ") : ""].filter(Boolean).join(" | "));
+  const ingredients = el("p", [r.have.length ? "Uses: " + r.have.join(", ") : "", r.missing.length ? "Also need: " + r.missing.join(", ") : ""].filter(Boolean).join(" | "));
   const list = document.createElement("ol");
   list.append(...(STEPS[r.name] || [r.how]).map(text => {
-    const li = make("li", text);
-    const pics = make("div", "", "pics");
+    const li = el("li", text);
+    const pics = el("div", "", "pics");
     PICTURED.filter(p => matches(text, p === "Eggs" ? "egg" : p)).forEach(p => pics.append(foodImage(p)));
     li.append(pics);
     return li;
   }));
-  popup.replaceChildren(make("h2", r.name), ingredients, list, close);
+
+  const hero = document.createElement("img");
+  hero.className = "hero";
+  hero.src = dishSvgDataUrl(r.name);
+  hero.alt = r.name;
+  hero.onerror = () => { hero.src = dishSvgDataUrl(r.name); };
+  const credit = el("small", "Recipe illustration", "credit");
+
+  popup.replaceChildren(el("h2", r.name), hero, credit, ingredients, list, close);
   popup.showModal();
 
   const meal = await findPhoto(r.name);
-  if (!popup.open || popup.querySelector("h2").textContent !== r.name) return;
-  if (!meal) return popup.querySelector("h2").after(ingredientPicture(r.name));
-  const img = document.createElement("img");
-  img.className = "hero";
-  img.src = meal.strMealThumb;
-  img.alt = meal.strMeal;
-  popup.querySelector("h2").after(img, make("small", "Photo: " + meal.strMeal + " (TheMealDB)", "credit"));
+  if (!popup.open || popup.querySelector("h2").textContent !== r.name || !meal) return;
+  hero.src = meal.strMealThumb;
+  hero.alt = meal.strMeal;
+  credit.textContent = `Photo: ${meal.strMeal} (${meal.source || "TheMealDB"})`;
   if (meal.strYoutube) {
-    const link = make("a", "Watch a video of a related dish: " + meal.strMeal);
+    const link = el("a", "Watch a video of a related dish: " + meal.strMeal);
     Object.assign(link, {href: meal.strYoutube, target: "_blank", rel: "noopener"});
     close.before(link, document.createElement("br"));
   }
@@ -238,7 +427,7 @@ leftInput.oninput = () => {
   const found = word ? names.filter(n => n.includes(word) && n !== word && !used.includes(n))
     .sort((a, b) => b.startsWith(word) - a.startsWith(word)).slice(0, 6) : [];
   hints.replaceChildren(...found.map(n => {
-    const chip = make("button", n);
+    const chip = el("button", n);
     chip.type = "button";
     chip.onclick = () => {
       leftInput.value = [...used, n].join(", ") + ", ";
@@ -341,7 +530,7 @@ Pineapple juice;pineapple;Peel and chop./Blend and strain./Serve cold.
 Pineapple raita;pineapple,curd|yogurt|buttermilk;Chop pineapple small./Whisk curd with salt and cumin./Mix and chill.
 Pineapple sheera;pineapple,milk;Roast semolina in ghee./Add milk, sugar and pineapple./Cook until thick.
 Pineapple fried rice;pineapple,rice,pea;Stir-fry peas and onion./Add cooked rice and sauce./Toss in pineapple.
-Pineapple salsa;pineapple,onion,tomato;Dice everything./Add lemon, salt and chilli./Serve fresh.
+Pineapple salsa;pineapple,onion,tomato;Dice everything./Add lemon and salt./Serve fresh.
 Aloo paratha;potato;Boil and mash the potato with spices./Stuff into dough and roll./Cook with ghee.
 Potato wedges;potato;Cut into wedges./Toss with oil and spices./Roast until crisp.
 Jeera aloo;potato;Boil and cube the potatoes./Fry cumin in oil./Toss the potatoes with spices.
@@ -375,15 +564,30 @@ MORE.trim().split("\n").forEach(line => {
   STEPS[name] = steps;
 });
 
-Object.assign(IMAGE_NAMES, {"Wild Rice": "Rice", "Multigrain Bread": "Bread", "Mozzarella Cheese": "Mozzarella", "Black Coffee": "Coffee"});
-PICTURED.push("Halibut", "Mackerel", "Parmesan", "Mozzarella", "Papaya", "Strawberries", "Peas", "Grapes", "Peach", "Cabbage", "Pineapple");
-
-// All recipes with a search box, inside the Kitchen tab
+// All recipes with a search box, inside the Kitchen tab (lazy-loads real dish photos)
 const book = document.createElement("div");
 book.className = "card";
 book.innerHTML = '<h2></h2><input id="bookSearch" type="search" placeholder="Search by dish or food: tuna, milk, soup..."><div id="bookList" class="grid"></div>';
 document.getElementById("kitchen").append(book);
 book.querySelector("h2").textContent = `Recipe book (${RECIPES.length} recipes)`;
+
+const bookObserver = typeof IntersectionObserver !== "undefined"
+  ? new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const img = entry.target;
+      bookObserver.unobserve(img);
+      const dish = img.dataset.dish;
+      if (!dish) return;
+      findPhoto(dish).then(meal => {
+        if (meal && img.isConnected) {
+          img.src = meal.strMealThumb;
+          img.alt = meal.strMeal;
+        }
+      });
+    });
+  }, {rootMargin: "200px"})
+  : null;
 
 function showBook() {
   const word = document.getElementById("bookSearch").value.trim().toLowerCase();
@@ -392,9 +596,16 @@ function showBook() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "tile";
-    const label = document.createElement("span");
-    label.textContent = name;
-    button.append(ingredientPicture(name), label);
+    const img = document.createElement("img");
+    img.className = "dish-thumb";
+    img.alt = name;
+    img.src = dishSvgDataUrl(name);
+    img.dataset.dish = name;
+    img.onerror = () => { img.src = dishSvgDataUrl(name); };
+    if (bookObserver) bookObserver.observe(img);
+    else findPhoto(name).then(meal => { if (meal && img.isConnected) img.src = meal.strMealThumb; });
+    const label = el("span", name);
+    button.append(img, label);
     button.onclick = () => {
       const foods = items.filter(x => calculate(x).days >= 0).map(x => x.item);
       const have = needs.map(n => foods.find(f => matches(f, n))).filter(Boolean);
@@ -405,8 +616,4 @@ function showBook() {
   }));
 }
 document.getElementById("bookSearch").oninput = showBook;
-showBook();
-
-// TheMealDB uses other names for these pictures
-Object.assign(IMAGE_NAMES, {"Pasta": "Spaghetti", "Bell Pepper": "Red Pepper", "Bell pepper": "Red Pepper"});
 showBook();
